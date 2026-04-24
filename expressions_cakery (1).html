@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expressions Cakery</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#8B6914;--gold-pale:#FDF6E3;--gold-border:#D4B56A;
+  --cream:#FAF7F0;--cream-dark:#F0EAD6;
+  --text:#2C2416;--text-mid:#6B5B3E;--text-light:#9C8B6E;
+  --white:#fff;--green:#2D7A4F;--red:#C0392B;--orange:#D4670A;
+  --radius:10px;--radius-sm:6px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;padding-bottom:100px;}
+
+/* HEADER */
+.hdr{background:var(--white);border-bottom:1px solid var(--gold-border);padding:13px 16px 8px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(139,105,20,.08);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:var(--gold);}
+.sync-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;transition:background .4s;}
+.dot.live{background:var(--green);}
+.sync-txt{font-size:11px;color:var(--text-light);}
+
+/* TABS */
+.tabs{display:flex;background:var(--cream-dark);border-bottom:1px solid var(--gold-border);padding:0 12px;}
+.tab{flex:1;padding:11px 6px;font-size:12px;font-weight:500;color:var(--text-light);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+.content{padding:12px;max-width:660px;margin:0 auto;}
+
+/* MODE TOGGLE */
+.mode-row{display:flex;gap:5px;margin-bottom:12px;background:var(--cream-dark);border-radius:8px;padding:3px;}
+.mode-btn{flex:1;padding:7px 0;font-size:12px;font-weight:500;border:none;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;background:transparent;color:var(--text-light);transition:all .2s;}
+.mode-btn.active{background:var(--gold);color:#fff;}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-light);font-size:14px;}
+input[type=text]{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--gold-border);border-radius:8px;font-size:13px;background:var(--white);font-family:'DM Sans',sans-serif;color:var(--text);outline:none;}
+
+/* CATEGORY */
+.cat-sec{background:var(--white);border:1px solid var(--gold-border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;}
+.cat-hdr{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:var(--gold-pale);border-bottom:1px solid var(--gold-border);}
+.cat-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--gold);}
+.cat-meta{display:flex;align-items:center;gap:7px;}
+.cat-pricing{font-size:11px;color:var(--text-light);}
+.badge{border-radius:20px;padding:2px 8px;font-size:11px;font-weight:500;}
+.badge.has{background:var(--gold);color:#fff;}
+.badge.zero{background:var(--cream-dark);color:var(--text-light);}
+
+/* ITEM ROW — 5 columns: name+price | qty | disc% | final price | subtotal */
+.item-row{display:grid;grid-template-columns:1fr 80px 72px 72px 70px;align-items:center;gap:6px;padding:8px 13px;border-bottom:1px solid var(--cream-dark);}
+.item-row.instock{background:#FFFEF9;}
+.item-row:last-child{border-bottom:none;}
+
+/* column header row */
+.col-hdr{display:grid;grid-template-columns:1fr 80px 72px 72px 70px;gap:6px;padding:5px 13px 5px;border-bottom:1px solid var(--gold-border);background:var(--gold-pale);}
+.col-hdr span{font-size:10px;color:var(--text-light);letter-spacing:.6px;text-transform:uppercase;text-align:center;}
+.col-hdr span:first-child{text-align:left;}
+
+.iname{font-size:13px;color:var(--text);line-height:1.2;}
+.iprice{font-size:11px;color:var(--text-light);}
+
+.qty-ctrl{display:flex;align-items:center;gap:3px;justify-content:center;}
+.qbtn{width:22px;height:22px;border:1px solid var(--gold-border);background:var(--cream);border-radius:4px;cursor:pointer;font-size:14px;color:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;flex-shrink:0;}
+.qbtn:disabled{opacity:.35;cursor:default;}
+.qnum{font-size:13px;font-weight:500;min-width:18px;text-align:center;}
+.qnum.zero{color:var(--text-light);}
+
+/* DISCOUNT INPUT */
+.disc-wrap{display:flex;align-items:center;gap:2px;justify-content:center;}
+.disc-input{width:42px;padding:4px 4px;border:1px solid var(--gold-border);border-radius:4px;font-size:12px;font-weight:500;font-family:'DM Sans',sans-serif;color:var(--orange);background:var(--white);outline:none;text-align:center;}
+.disc-input:focus{border-color:var(--orange);}
+.disc-pct{font-size:11px;color:var(--text-light);}
+
+/* FINAL PRICE after discount */
+.final-price{font-size:12px;font-weight:500;text-align:center;}
+.final-price.discounted{color:var(--green);}
+.final-price.nodisc{color:var(--text-light);}
+
+/* SUBTOTAL */
+.subtotal{font-size:12px;font-weight:500;text-align:right;color:var(--text-mid);}
+.subtotal.zero{color:var(--text-light);}
+
+/* BOTTOM BAR */
+.bot-bar{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--gold-border);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 -4px 14px rgba(139,105,20,.1);z-index:100;}
+.bar-count{font-size:11px;color:var(--text-light);}
+.bar-total{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--gold);}
+.bar-label{font-size:11px;color:var(--text-light);text-align:right;}
+
+/* MYSTERY TAB */
+.mystery-card{background:var(--white);border:1px solid var(--gold-border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;}
+.mystery-cat-head{padding:8px 14px;background:var(--gold-pale);font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--gold);border-bottom:1px solid var(--gold-border);}
+
+/* mystery item row */
+.mi-row{display:grid;grid-template-columns:1fr 52px 80px 80px 80px;align-items:center;gap:6px;padding:8px 13px;border-bottom:1px solid var(--cream-dark);}
+.mi-row:last-child{border-bottom:none;}
+.mi-col-hdr{display:grid;grid-template-columns:1fr 52px 80px 80px 80px;gap:6px;padding:5px 13px;background:#f9f4e8;border-bottom:1px solid var(--cream-dark);}
+.mi-col-hdr span{font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:.6px;text-align:center;}
+.mi-col-hdr span:first-child{text-align:left;}
+
+.mi-name{font-size:13px;color:var(--text);}
+.mi-qty{font-size:12px;color:var(--text-light);text-align:center;}
+.mi-orig{font-size:12px;color:var(--text-light);text-align:right;}
+.mi-disc-amt{font-size:12px;color:var(--red);text-align:right;}
+.mi-final{font-size:13px;font-weight:600;color:var(--green);text-align:right;}
+.mi-nodiscount .mi-disc-amt{color:var(--text-light);}
+.mi-nodiscount .mi-final{color:var(--text-mid);font-weight:400;}
+
+/* totals card */
+.totals-card{background:var(--white);border:1px solid var(--gold-border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;}
+.totals-card-hdr{padding:9px 14px;background:var(--gold-pale);font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--gold);border-bottom:1px solid var(--gold-border);}
+.totals-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;}
+.total-cell{padding:12px 14px;border-right:1px solid var(--cream-dark);}
+.total-cell:last-child{border-right:none;}
+.total-cell-label{font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;}
+.total-cell-val{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--text);}
+.total-cell-val.green{color:var(--green);}
+.total-cell-val.red{color:var(--red);}
+
+.export-btn{width:100%;padding:12px;background:var(--gold);color:#fff;border:none;border-radius:var(--radius);font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:8px;}
+.reset-btn{width:100%;padding:10px;background:transparent;color:var(--red);border:1px solid var(--red);border-radius:var(--radius);font-size:12px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;}
+
+.empty-state{text-align:center;padding:40px 16px;color:var(--text-light);}
+.empty-state .icon{font-size:34px;margin-bottom:10px;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(44,36,22,.55);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal-box{background:var(--white);border-radius:12px 12px 0 0;padding:18px;width:100%;max-width:660px;max-height:82vh;overflow-y:auto;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--gold);margin-bottom:10px;}
+.modal-ta{width:100%;height:260px;border:1px solid var(--gold-border);border-radius:6px;padding:10px;font-family:monospace;font-size:11px;color:var(--text);resize:none;background:var(--cream);outline:none;}
+.modal-actions{display:flex;gap:8px;margin-top:10px;}
+.modal-copy{flex:1;padding:10px;background:var(--gold);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.modal-close{padding:10px 14px;background:transparent;color:var(--text-mid);border:1px solid var(--gold-border);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">Expressions Cakery</div>
+  <div class="sync-row">
+    <span class="dot" id="dot"></span>
+    <span class="sync-txt" id="sync-txt">Connecting…</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('stock')">📋 Stock Check</button>
+  <button class="tab" onclick="switchTab('mystery')">🏷️ Clearance View</button>
+</div>
+
+<!-- STOCK TAB -->
+<div id="tab-stock" class="content">
+  <div class="mode-row">
+    <button class="mode-btn active" id="mode-editor" onclick="setMode('editor')">✏️ Editor — update stock</button>
+    <button class="mode-btn" id="mode-viewer" onclick="setMode('viewer')">👁 Viewer — read only</button>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search" placeholder="Search items or categories…" oninput="renderStock()">
+  </div>
+  <div id="stock-list"></div>
+</div>
+
+<!-- MYSTERY / CLEARANCE TAB -->
+<div id="tab-mystery" class="content hidden">
+  <div id="mystery-content"></div>
+</div>
+
+<!-- Bottom bar -->
+<div class="bot-bar">
+  <div>
+    <div class="bar-count" id="bar-count">0 items in stock</div>
+    <div class="bar-total" id="bar-total">Rs 0</div>
+  </div>
+  <div class="bar-label">Total<br>stock value</div>
+</div>
+
+<!-- Export modal -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-title">Clearance Summary</div>
+    <textarea class="modal-ta" id="modal-ta" readonly></textarea>
+    <div class="modal-actions">
+      <button class="modal-copy" id="copy-btn" onclick="copyText()">Copy to clipboard</button>
+      <button class="modal-close" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MENU=[
+  {cat:"Muffins",pricing:"Per piece",items:[{name:"Double Choc",price:400},{name:"Vanilla Choc",price:400},{name:"Walnut Vanilla Choc",price:350}]},
+  {cat:"Cup Cakes",pricing:"Per piece",items:[{name:"Double Choc",price:400},{name:"Salted Caramel",price:290},{name:"Red Velvet",price:290},{name:"Lotus",price:290},{name:"Galaxy",price:290},{name:"Buttercream",price:400},{name:"Nutella",price:290},{name:"Malt Cupcakes",price:290},{name:"Choc Heaven Cupcakes",price:400}]},
+  {cat:"Tea Cakes",pricing:"Per piece",items:[{name:"Marble",price:1200},{name:"Marble Chunk",price:1500},{name:"Vanilla",price:1000},{name:"Vanilla Chunk",price:1500},{name:"Vanilla Walnut",price:1500},{name:"Marble Chunk Cupcakes",price:150}]},
+  {cat:"Swiss Rolls",pricing:"Small / Medium",items:[{name:"Nutella (Small)",price:1200},{name:"Nutella (Medium)",price:2000},{name:"Pineapple (Small)",price:900},{name:"Pineapple (Medium)",price:1800},{name:"Strawberry (Medium)",price:3500}]},
+  {cat:"Bento Cakes",pricing:"1.5 lbs",items:[{name:"Bento Cake",price:2800}]},
+  {cat:"Cakes",pricing:"2 lbs / 1.25 lbs",items:[{name:"Red Velvet (2lb)",price:2700},{name:"Red Velvet (1.25lb)",price:1700},{name:"Lotus (2lb)",price:2700},{name:"Lotus (1.25lb)",price:1700},{name:"Malt (2lb)",price:2250},{name:"Malt (1.25lb)",price:1500},{name:"Chocolate Fudge (2lb)",price:2250},{name:"Chocolate Fudge (1.25lb)",price:1500},{name:"Chocolate Three Milk (2lb)",price:2500},{name:"Salted Caramel (2lb)",price:2500},{name:"Salted Caramel (1.25lb)",price:1700},{name:"Coffee Crunch pre-order (2lb)",price:3000},{name:"Vanilla Coffee Crunch pre-order (2lb)",price:3000},{name:"Sig. Choc Heaven pre-order (2lb)",price:3000},{name:"Tres Leches Bounty Tub (1lb)",price:1000}]},
+  {cat:"Cake Slices",pricing:"Per piece",items:[{name:"Nutella Squares",price:250},{name:"Coffee Squares",price:250}]},
+  {cat:"Savoury",pricing:"Per piece",items:[{name:"Mini Pizza",price:200},{name:"Chicken Buns",price:170},{name:"Ch. Cheese Buns",price:200},{name:"Chicken Patties",price:120},{name:"Vegetable Patties",price:95}]},
+  {cat:"Cake Pops",pricing:"Per piece",items:[{name:"Chocolate Cake Pops",price:200},{name:"Vanilla Cake Pops",price:200}]},
+  {cat:"Eclairs",pricing:"Per piece",items:[{name:"Chocolate Eclairs",price:250},{name:"Lotus Eclairs",price:250},{name:"Mini Eclairs – Choc",price:150},{name:"Mini Eclairs – Lotus",price:150},{name:"Mini Eclairs – Coffee",price:150}]},
+  {cat:"Jar of Joy",pricing:"Per piece",items:[{name:"Fudge Delight",price:500},{name:"Salted Caramel",price:500},{name:"Red Velvet",price:500},{name:"Chocolate Heaven",price:600},{name:"Pistachio Kunafa",price:600}]},
+  {cat:"Donuts",pricing:"Per piece",items:[{name:"Choc",price:200},{name:"Choc Sprinkle",price:200},{name:"Glazed",price:200},{name:"Strawberry",price:200},{name:"Nutella",price:200}]},
+  {cat:"Brownies",pricing:"Per piece",items:[{name:"Classic",price:250},{name:"Nutella",price:295},{name:"Walnut",price:295},{name:"Choc Chunk",price:295},{name:"Chocolate Kunafa",price:425},{name:"Brownie Bombs",price:600},{name:"Brownie Tower",price:5000}]},
+  {cat:"Cookies",pricing:"Per piece",items:[{name:"Choc Chunk",price:345},{name:"Chocolate Kunafa",price:475},{name:"Double Choc",price:345},{name:"Nutella Filled",price:400},{name:"Lotus",price:400},{name:"Oatmeal",price:400},{name:"Red Velvet",price:425},{name:"Cookielet (8 pcs)",price:600}]},
+  {cat:"Macarons",pricing:"Per piece",items:[{name:"Classic",price:250},{name:"Espresso",price:280},{name:"Chocolate Heaven",price:280},{name:"Kunafa Pistachio",price:300}]},
+  {cat:"Tarts",pricing:"Per piece",items:[{name:"Lemon",price:150},{name:"Walnut",price:150},{name:"Chocolate",price:150}]}
+];
+
+const SKEY="ec_inventory_v3";
+let state={};
+let mode="editor";
+let curTab="stock";
+let lastUpdated=null;
+let synced=false;
+
+// Build initial state — qty + discount per item
+MENU.forEach((cat,ci)=>cat.items.forEach((item,ii)=>{
+  const key=`${ci}-${ii}`;
+  state[key]={qty:0,disc:0,name:item.name,price:item.price,cat:cat.cat};
+}));
+
+/* ── STORAGE ── */
+async function load(){
+  try{
+    const r=await window.storage.get(SKEY,true);
+    if(r&&r.value){
+      const p=JSON.parse(r.value);
+      if(p.state) Object.keys(p.state).forEach(k=>{if(state[k])state[k]={...state[k],...p.state[k]};});
+      if(p.updatedAt) lastUpdated=new Date(p.updatedAt);
+    }
+    synced=true;
+  }catch(e){synced=true;}
+  setSyncUI();renderStock();updateBar();
+  if(curTab==='mystery')renderMystery();
+}
+async function save(){
+  try{
+    await window.storage.set(SKEY,JSON.stringify({state,updatedAt:new Date().toISOString()}),true);
+    lastUpdated=new Date();setSyncUI();
+  }catch(e){}
+}
+function setSyncUI(){
+  document.getElementById('dot').className='dot'+(synced?' live':'');
+  const txt=document.getElementById('sync-txt');
+  if(!synced){txt.textContent='Connecting…';return;}
+  if(!lastUpdated){txt.textContent='Live · no updates yet';return;}
+  const sec=Math.floor((new Date()-lastUpdated)/1000);
+  txt.textContent='Live · updated '+(sec<10?'just now':sec<60?sec+'s ago':Math.floor(sec/60)+'m ago');
+}
+
+/* ── TABS / MODE ── */
+function switchTab(t){
+  curTab=t;
+  document.getElementById('tab-stock').classList.toggle('hidden',t!=='stock');
+  document.getElementById('tab-mystery').classList.toggle('hidden',t!=='mystery');
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',(i===0&&t==='stock')||(i===1&&t==='mystery')));
+  if(t==='mystery')renderMystery();
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('mode-editor').className='mode-btn'+(m==='editor'?' active':'');
+  document.getElementById('mode-viewer').className='mode-btn'+(m==='viewer'?' active':'');
+  renderStock();
+}
+
+/* ── HELPERS ── */
+function discountedPrice(price,disc){
+  return Math.round(price*(1-disc/100));
+}
+
+/* ── STOCK RENDER ── */
+function changeQty(key,delta){
+  if(mode==='viewer')return;
+  state[key].qty=Math.max(0,(state[key].qty||0)+delta);
+  save();updateBar();renderStock();
+  if(curTab==='mystery')renderMystery();
+}
+function changeDisc(key,val){
+  if(mode==='viewer')return;
+  let d=parseFloat(val)||0;
+  d=Math.max(0,Math.min(100,d));
+  state[key].disc=d;
+  save();
+  // Update final price display inline
+  const fp=document.getElementById('fp-'+key);
+  const st=document.getElementById('st-'+key);
+  const s=state[key];
+  if(fp){
+    const fPrice=discountedPrice(s.price,d);
+    if(d>0){fp.textContent='Rs '+fPrice.toLocaleString();fp.className='final-price discounted';}
+    else{fp.textContent='—';fp.className='final-price nodisc';}
+  }
+  if(st){
+    const fPrice=discountedPrice(s.price,s.disc);
+    st.textContent=s.qty>0?'Rs '+(fPrice*s.qty).toLocaleString():'—';
+    st.className='subtotal'+(s.qty===0?' zero':'');
+  }
+  updateBar();
+  if(curTab==='mystery')renderMystery();
+}
+
+function renderStock(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  const c=document.getElementById('stock-list');c.innerHTML='';
+  MENU.forEach((cat,ci)=>{
+    const filtered=cat.items.filter(item=>!q||item.name.toLowerCase().includes(q)||cat.cat.toLowerCase().includes(q));
+    if(!filtered.length)return;
+    const inStock=cat.items.filter((_,ii)=>state[`${ci}-${ii}`].qty>0).length;
+
+    const sec=document.createElement('div');sec.className='cat-sec';
+
+    // Category header
+    const hdr=document.createElement('div');hdr.className='cat-hdr';
+    hdr.innerHTML=`<span class="cat-name">${cat.cat}</span><div class="cat-meta"><span class="cat-pricing">${cat.pricing}</span><span class="badge ${inStock>0?'has':'zero'}">${inStock} in stock</span></div>`;
+    sec.appendChild(hdr);
+
+    // Column headers
+    const colHdr=document.createElement('div');colHdr.className='col-hdr';
+    colHdr.innerHTML=`<span>Item</span><span>Qty</span><span>Discount</span><span>Final/pc</span><span>Subtotal</span>`;
+    sec.appendChild(colHdr);
+
+    cat.items.forEach((item,ii)=>{
+      if(q&&!item.name.toLowerCase().includes(q)&&!cat.cat.toLowerCase().includes(q))return;
+      const key=`${ci}-${ii}`;const s=state[key];const qty=s.qty||0;const disc=s.disc||0;
+      const fPrice=discountedPrice(item.price,disc);
+      const isDiscounted=disc>0;
+      const subtotal=qty>0?(fPrice*qty):0;
+
+      const row=document.createElement('div');
+      row.className='item-row'+(qty>0?' instock':'');
+
+      // Name + original price
+      const nameCol=document.createElement('div');
+      nameCol.innerHTML=`<div class="iname">${item.name}</div><div class="iprice">Rs ${item.price.toLocaleString()}</div>`;
+
+      // Qty ctrl
+      const qtyCol=document.createElement('div');qtyCol.className='qty-ctrl';
+      qtyCol.innerHTML=`<button class="qbtn" onclick="changeQty('${key}',-1)"${mode==='viewer'?' disabled':''}>−</button><div class="qnum${qty===0?' zero':''}">${qty}</div><button class="qbtn" onclick="changeQty('${key}',1)"${mode==='viewer'?' disabled':''}>+</button>`;
+
+      // Discount input
+      const discCol=document.createElement('div');discCol.className='disc-wrap';
+      if(mode==='viewer'){
+        discCol.innerHTML=`<span class="final-price${disc>0?' discounted':' nodisc'}">${disc>0?disc+'%':'—'}</span>`;
+      } else {
+        discCol.innerHTML=`<input class="disc-input" type="number" min="0" max="100" value="${disc||''}" placeholder="0" onchange="changeDisc('${key}',this.value)" oninput="changeDisc('${key}',this.value)"><span class="disc-pct">%</span>`;
+      }
+
+      // Final price per piece
+      const fpCol=document.createElement('div');
+      fpCol.id='fp-'+key;
+      fpCol.className='final-price'+(isDiscounted?' discounted':' nodisc');
+      fpCol.textContent=isDiscounted?'Rs '+fPrice.toLocaleString():'—';
+
+      // Subtotal
+      const stCol=document.createElement('div');
+      stCol.id='st-'+key;
+      stCol.className='subtotal'+(qty===0?' zero':'');
+      stCol.textContent=qty>0?'Rs '+subtotal.toLocaleString():'—';
+
+      row.appendChild(nameCol);
+      row.appendChild(qtyCol);
+      row.appendChild(discCol);
+      row.appendChild(fpCol);
+      row.appendChild(stCol);
+      sec.appendChild(row);
+    });
+
+    c.appendChild(sec);
+  });
+}
+
+function updateBar(){
+  const items=Object.values(state).filter(s=>s.qty>0);
+  const tq=items.reduce((a,s)=>a+s.qty,0);
+  // Bottom bar shows original total value
+  const tv=items.reduce((a,s)=>a+s.price*s.qty,0);
+  document.getElementById('bar-count').textContent=tq+' item'+(tq!==1?'s':'')+' in stock';
+  document.getElementById('bar-total').textContent='Rs '+tv.toLocaleString();
+}
+
+/* ── MYSTERY / CLEARANCE VIEW ── */
+function renderMystery(){
+  const c=document.getElementById('mystery-content');c.innerHTML='';
+  const items=Object.values(state).filter(s=>s.qty>0);
+  if(!items.length){
+    c.innerHTML='<div class="empty-state"><div class="icon">🏷️</div><p>No items in stock yet.<br>Go to Stock Check and add quantities.</p></div>';
+    return;
+  }
+
+  // Group by category preserving MENU order
+  const bycat={};
+  MENU.forEach((cat,ci)=>cat.items.forEach((item,ii)=>{
+    const key=`${ci}-${ii}`;const s=state[key];
+    if(s.qty>0){if(!bycat[cat.cat])bycat[cat.cat]=[];bycat[cat.cat].push(s);}
+  }));
+
+  let grandOrig=0,grandDisc=0,grandFinal=0;
+
+  Object.keys(bycat).forEach(cat=>{
+    const card=document.createElement('div');card.className='mystery-card';
+    card.innerHTML=`<div class="mystery-cat-head">${cat}</div>
+      <div class="mi-col-hdr">
+        <span>Item</span><span>Qty</span><span>Original</span><span>Discount</span><span>Final Price</span>
+      </div>`;
+
+    bycat[cat].forEach(s=>{
+      const origTotal=s.price*s.qty;
+      const fPrice=discountedPrice(s.price,s.disc||0);
+      const finalTotal=fPrice*s.qty;
+      const discAmt=origTotal-finalTotal;
+      const hasDisc=(s.disc||0)>0;
+
+      grandOrig+=origTotal;
+      grandDisc+=discAmt;
+      grandFinal+=finalTotal;
+
+      const row=document.createElement('div');
+      row.className='mi-row'+(hasDisc?'':' mi-nodiscount');
+      row.innerHTML=`
+        <div class="mi-name">${s.name}</div>
+        <div class="mi-qty">×${s.qty}</div>
+        <div class="mi-orig">Rs ${origTotal.toLocaleString()}</div>
+        <div class="mi-disc-amt">${hasDisc?'− Rs '+discAmt.toLocaleString():'—'}</div>
+        <div class="mi-final">${hasDisc?'Rs '+finalTotal.toLocaleString():'Rs '+origTotal.toLocaleString()}</div>`;
+      card.appendChild(row);
+    });
+    c.appendChild(card);
+  });
+
+  // Totals card
+  const tc=document.createElement('div');tc.className='totals-card';
+  tc.innerHTML=`<div class="totals-card-hdr">Clearance Summary</div>
+    <div class="totals-grid">
+      <div class="total-cell">
+        <div class="total-cell-label">Original value</div>
+        <div class="total-cell-val">Rs ${grandOrig.toLocaleString()}</div>
+      </div>
+      <div class="total-cell">
+        <div class="total-cell-label">Total discount</div>
+        <div class="total-cell-val red">${grandDisc>0?'− Rs '+grandDisc.toLocaleString():'Rs 0'}</div>
+      </div>
+      <div class="total-cell">
+        <div class="total-cell-label">Final sell value</div>
+        <div class="total-cell-val green">Rs ${grandFinal.toLocaleString()}</div>
+      </div>
+    </div>`;
+  c.appendChild(tc);
+
+  const eb=document.createElement('button');eb.className='export-btn';eb.textContent='Export Clearance Summary';eb.onclick=openExport;c.appendChild(eb);
+  const rb=document.createElement('button');rb.className='reset-btn';rb.textContent='Reset all stock to zero';
+  rb.onclick=()=>{if(confirm('Reset all stock and discounts to zero?')){Object.keys(state).forEach(k=>{state[k].qty=0;state[k].disc=0;});save();updateBar();renderStock();renderMystery();}};
+  c.appendChild(rb);
+}
+
+/* ── EXPORT ── */
+function openExport(){
+  const items=Object.values(state).filter(s=>s.qty>0);
+  if(!items.length){alert('No items in stock!');return;}
+  const dateStr=new Date().toLocaleDateString('en-PK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const bycat={};
+  MENU.forEach((cat,ci)=>cat.items.forEach((item,ii)=>{
+    const key=`${ci}-${ii}`;const s=state[key];
+    if(s.qty>0){if(!bycat[cat.cat])bycat[cat.cat]=[];bycat[cat.cat].push(s);}
+  }));
+
+  let grandOrig=0,grandDisc=0,grandFinal=0;
+  let txt=`EXPRESSIONS CAKERY — STOCK CLEARANCE\n${dateStr}\n${'─'.repeat(48)}\n`;
+
+  Object.keys(bycat).forEach(cat=>{
+    txt+=`\n${cat.toUpperCase()}\n`;
+    bycat[cat].forEach(s=>{
+      const origTotal=s.price*s.qty;
+      const fPrice=discountedPrice(s.price,s.disc||0);
+      const finalTotal=fPrice*s.qty;
+      const discAmt=origTotal-finalTotal;
+      grandOrig+=origTotal;grandDisc+=discAmt;grandFinal+=finalTotal;
+      const discStr=(s.disc||0)>0?` [${s.disc}% off → Rs ${fPrice.toLocaleString()}/pc]`:'';
+      txt+=`  ${s.name.padEnd(30)} ×${s.qty}  Rs ${origTotal.toLocaleString()}${discStr}\n`;
+      if((s.disc||0)>0) txt+=`  ${''.padEnd(30)}    − Rs ${discAmt.toLocaleString()} = Rs ${finalTotal.toLocaleString()}\n`;
+    });
+  });
+
+  txt+=`\n${'─'.repeat(48)}\n`;
+  txt+=`Original total:   Rs ${grandOrig.toLocaleString()}\n`;
+  txt+=`Total discount:   − Rs ${grandDisc.toLocaleString()}\n`;
+  txt+=`Final sell value: Rs ${grandFinal.toLocaleString()}\n`;
+  txt+=`${'─'.repeat(48)}`;
+
+  document.getElementById('modal-ta').value=txt;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function copyText(){
+  const ta=document.getElementById('modal-ta');
+  navigator.clipboard?.writeText(ta.value).catch(()=>{ta.select();document.execCommand('copy');});
+  const btn=document.getElementById('copy-btn');btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy to clipboard',1500);
+}
+
+/* ── INIT ── */
+load();
+setInterval(load,6000);
+setInterval(setSyncUI,12000);
+</script>
+</body>
+</html>
